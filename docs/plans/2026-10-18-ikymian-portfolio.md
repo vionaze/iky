@@ -184,6 +184,8 @@ Ini baseline CSS, bukan klaim bahwa tekstur cair sudah selesai secara visual. Pe
 
 **Revisi kedelapan belas, 18 Desember 2026 — portfolio dipulihkan dan The Xilvans Family masuk.** Database CMS yang hilang dipulihkan, lalu konten dilengkapi: foto About diganti logo The Xilvans Family; section **Visual Character** menampilkan 10 character AI dengan CTA Instagram; kategori **Film** ditambahkan; drama kedua, VESPERION: The Unchained, tutorial Celebrity Arrest, poster MIRAGE, dan poster The Fading masuk Projects. Partner dibatasi ke CapCut dan AKOOL. Selected Works kini menampilkan semua karya published secara unik dari Projects; field carousel lama disembunyikan di admin.
 
+**Revisi kesembilan belas, 18 Desember 2026 — audit bug.** Menu navigasi mobile ditambahkan (sebelumnya nav header hilang di bawah breakpoint `sm`). Meta title/description/Open Graph kini membaca field SEO CMS, dan nama studio di header memakai `Header.studioName`. Field Home/Header/Footer yang tidak pernah dipakai disembunyikan dari admin agar hanya kontrol yang berfungsi yang tampil. Label section/metrik dan aria label utama dilokalkan; logo partner CapCut/AKOOL kini tersimpan sebagai media CMS. Sync statistik diperbaiki agar Instagram bisa diambil lewat halaman profil publik, hasil tiap platform digabung tanpa menghapus snapshot saat sumber gagal, dan tanggal pembaruan ditampilkan di section Impact.
+
 Tipografi besar dan lapang, navigasi pendek, garis pembatas tipis, sudut media lembut, dan maksimal satu pola hover sederhana. Tidak ada marquee, scroll hijacking, cursor khusus, atau efek gerak terus-menerus. Hormati `prefers-reduced-motion` bila transisi ditambahkan.
 
 ## Struktur satu halaman

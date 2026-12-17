@@ -127,7 +127,7 @@ Sumber gratis **tidak resmi** (bisa berubah sewaktu-waktu):
 
 - YouTube: Innertube `videos` tab (view video long-form) + socialcounts (subscriber)
 - TikTok: markup profil publik (followers, likes, jumlah video)
-- Instagram: biasanya diblokir, dilewati
+- Instagram: API web profil, lalu fallback ke halaman profil publik (followers/posts)
 
 ```sh
 sudo -u ikymian env HOME=/var/lib/ikymianstudios BASE_URL=http://127.0.0.1:3001 \
@@ -136,7 +136,10 @@ sudo -u ikymian env HOME=/var/lib/ikymianstudios BASE_URL=http://127.0.0.1:3001 
 ```
 
 `totalViews` hanya menjumlahkan platform yang menyediakan view; follower tetap
-ditampilkan per platform. Penjadwalan otomatis belum dipasang.
+ditampilkan per platform. Sync menggabungkan hasil baru dengan platform yang sudah
+ada, sehingga sumber yang gagal tidak menghapus angka terakhir. Tambahkan
+`DRY_RUN=1` untuk melihat hasil tanpa menulis ke CMS dan `SYNC_TOTAL_VIEWS=1` untuk
+memperbarui `totalViews` dari hasil sync. Penjadwalan otomatis belum dipasang.
 
 ## Catatan
 
@@ -152,15 +155,18 @@ Masuk ke `/adminku` → **Globals → Home** untuk mengubah:
 - **Hero stage** — teks kecil, ghost word, label CTA
 - **About Me** — judul, lead, 3 paragraf, closing, dan **Image** (logo The Xilvans Family)
 - **Characters** — kicker, judul, intro, label/link CTA, serta item karakter (nama, gambar, tautan opsional)
-- **About → Process Words** — kata yang berputar
-- **About → Partners** — nama, logo (upload Media), invert, square
+- **Process & Partners → Process Words** — kata yang berputar
+- **Process & Partners → Partners** — nama, logo (upload Media), invert, square
 - **Contact** — email tujuan dan label CTA
 - **Footer Marquee** — teks marquee besar
+- **SEO** — meta title, meta description, dan gambar Open Graph
 
-Field **Works → Carousel** sudah deprecated dan disembunyikan dari admin. Kartu
-Selected Works diatur dari **Projects**, bukan dari Home.
+Field lama yang tidak dipakai landing page (Hero versi lama, Showreel, Works Intro,
+Impact copy, About copy, skills/tools, Contact body) disembunyikan dari admin.
+Field **Works → Carousel** juga deprecated dan disembunyikan. Kartu Selected Works
+diatur dari **Projects**, bukan dari Home.
 
-Header (nav), Footer (social & copyright), Stats, Projects, dan Media juga tetap bisa diedit dari admin.
+Header (nama studio & menu), Footer (social & copyright), Stats, Projects, dan Media juga tetap bisa diedit dari admin.
 Setelah mengubah skema, buat migration (`pnpm payload migrate:create <nama>`) dan jalankan `pnpm payload migrate` di production.
 
 ## Portfolio Selected Works

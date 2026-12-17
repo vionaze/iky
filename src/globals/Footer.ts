@@ -23,6 +23,6 @@ export const Footer: GlobalConfig = {
         { name: 'visible', type: 'checkbox', defaultValue: true },
       ],
     },
-    { name: 'note', type: 'textarea', localized: true },
+    { name: 'note', type: 'textarea', localized: true, admin: { hidden: true } },
   ],
 }

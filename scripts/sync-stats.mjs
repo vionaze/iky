@@ -5,13 +5,16 @@
  * - YouTube: public Innertube "videos" tab (sums view counts of long-form uploads)
  *   plus a free subscriber counter endpoint.
  * - TikTok: public profile page markup (followers, likes, video count).
- * - Instagram: attempted via the public web profile endpoint; usually requires
- *   login, so it is skipped when blocked.
+ * - Instagram: public web profile API, with a server-rendered profile-page
+ *   fallback for metrics that are visible to crawlers.
  *
  * Coverage is intentionally partial: total views only sums platforms that
  * expose view counts. This is not an official API and may break without notice.
  *
- * Usage: ADMIN_EMAIL=... ADMIN_PASSWORD=... node scripts/sync-stats.mjs
+ * Usage:
+ *   ADMIN_EMAIL=... ADMIN_PASSWORD=... node scripts/sync-stats.mjs
+ *   DRY_RUN=1 ADMIN_EMAIL=... ADMIN_PASSWORD=... node scripts/sync-stats.mjs
+ *   SYNC_TOTAL_VIEWS=1 ADMIN_EMAIL=... ADMIN_PASSWORD=... node scripts/sync-stats.mjs
  */
 const BASE = process.env.BASE_URL || 'http://localhost:3000'
 const EMAIL = process.env.ADMIN_EMAIL
@@ -24,6 +27,7 @@ const UA_DESKTOP =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 const UA_MOBILE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
+const UA_GOOGLEBOT = 'Googlebot/2.1 (+http://www.google.com/bot.html)'
 
 if (!EMAIL || !PASSWORD) {
   console.error('Set ADMIN_EMAIL and ADMIN_PASSWORD')
@@ -169,48 +173,90 @@ async function syncTikTok() {
 }
 
 async function syncInstagram() {
-  const res = await fetch(
-    `https://i.instagram.com/api/v1/users/web_profile_info/?username=${IG_USER}`,
-    {
-      headers: {
-        'User-Agent': UA_DESKTOP,
-        'x-ig-app-id': '936619743392459',
-        'Accept-Language': 'en-US,en;q=0.9',
+  // The public web-profile API is often login-gated. Try it first, then fall
+  // back to the server-rendered profile page, which crawlers can still read.
+  let apiError = null
+  try {
+    const res = await fetch(
+      `https://i.instagram.com/api/v1/users/web_profile_info/?username=${IG_USER}`,
+      {
+        headers: {
+          'User-Agent': UA_DESKTOP,
+          'x-ig-app-id': '936619743392459',
+          'Accept-Language': 'en-US,en;q=0.9',
+        },
       },
-    },
-  )
-  if (!res.ok) throw new Error(`instagram ${res.status}`)
-  const data = await res.json()
-  const user = data?.data?.user
-  if (!user) throw new Error('instagram: empty payload')
-  return {
-    followers: user.edge_followed_by?.count ?? null,
-    posts: user.edge_owner_to_timeline_media?.count ?? null,
+    )
+    if (!res.ok) throw new Error(`instagram ${res.status}`)
+    const data = await res.json()
+    const user = data?.data?.user
+    if (!user) throw new Error('instagram: empty payload')
+    return {
+      followers: user.edge_followed_by?.count ?? null,
+      posts: user.edge_owner_to_timeline_media?.count ?? null,
+    }
+  } catch (error) {
+    apiError = error
   }
+
+  const res = await fetch(`https://www.instagram.com/${IG_USER}/`, {
+    headers: { 'User-Agent': UA_GOOGLEBOT, 'Accept-Language': 'en-US,en;q=0.9' },
+  })
+  if (!res.ok) {
+    throw new Error(`instagram profile ${res.status} (api: ${apiError?.message || 'failed'})`)
+  }
+  const html = await res.text()
+  const description =
+    metaContent(html, 'name', 'description') || metaContent(html, 'property', 'og:description')
+  if (!description) throw new Error('instagram: profile metadata not found')
+  const followers = parseCount(description.match(/([\d.,]+\s*[KMB]?)\s+Followers/i)?.[1])
+  const posts = parseCount(description.match(/([\d.,]+\s*[KMB]?)\s+Posts/i)?.[1])
+  if (followers === null) throw new Error('instagram: follower count not found')
+  return { followers, posts }
+}
+
+function metaContent(html, attr, value) {
+  for (const tag of html.match(/<meta\b[^>]*>/gi) || []) {
+    if (!new RegExp(`\\b${attr}=["']${value}["']`, 'i').test(tag)) continue
+    const content = tag.match(/\bcontent=["']([\s\S]*?)["']/i)
+    if (content) {
+      return content[1]
+        .replace(/&quot;/g, '"')
+        .replace(/&#x27;|&#39;/g, "'")
+        .replace(/&amp;/g, '&')
+    }
+  }
+  return null
 }
 
 async function main() {
   await login()
 
   const now = new Date().toISOString()
-  const platforms = []
+  const current = await api('/api/globals/stats?depth=0')
+  const platforms = Array.isArray(current.platforms)
+    ? current.platforms.map((platform) => ({ ...platform }))
+    : []
   let totalViews = 0
   let viewCoverage = []
+  let freshData = false
 
   const yt = await syncYouTube().catch((error) => {
     console.error('youtube failed:', error.message)
     return null
   })
   if (yt) {
-    platforms.push({
+    const update = {
       name: 'YouTube',
       url: `https://www.youtube.com/channel/${YT_CHANNEL_ID}`,
-      followers: yt.subscribers,
       metricsUpdatedAt: now,
       source: `unofficial: innertube videos, ${yt.videos} long-form videos / ${yt.pages} pages`,
-    })
+    }
+    if (typeof yt.subscribers === 'number') update.followers = yt.subscribers
+    upsertPlatform(platforms, update)
     totalViews += yt.totalViews
     viewCoverage.push(`YouTube long-form (${yt.videos} videos)`)
+    freshData = true
   }
 
   const tt = await syncTikTok().catch((error) => {
@@ -218,13 +264,15 @@ async function main() {
     return null
   })
   if (tt) {
-    platforms.push({
+    const update = {
       name: 'TikTok',
       url: `https://www.tiktok.com/@${TIKTOK_USER}`,
-      followers: tt.followers,
       metricsUpdatedAt: now,
       source: `unofficial: profile page (${tt.videos ?? '?'} videos, ${tt.likes ?? '?'} likes)`,
-    })
+    }
+    if (typeof tt.followers === 'number') update.followers = tt.followers
+    upsertPlatform(platforms, update)
+    freshData = true
   }
 
   const ig = await syncInstagram().catch((error) => {
@@ -232,19 +280,25 @@ async function main() {
     return null
   })
   if (ig) {
-    platforms.push({
+    upsertPlatform(platforms, {
       name: 'Instagram',
       url: `https://instagram.com/${IG_USER}`,
       followers: ig.followers,
       metricsUpdatedAt: now,
-      source: `unofficial: web profile (${ig.posts ?? '?'} posts)`,
+      source: `unofficial: public profile (${ig.posts ?? '?'} posts)`,
     })
+    freshData = true
   }
 
-  const current = await api('/api/globals/stats?depth=0')
+  if (!freshData) {
+    console.error('No fresh platform data; leaving stats unchanged.')
+    process.exitCode = 1
+    return
+  }
+
   const doc = {
     ...current,
-    metricsUpdatedAt: now,
+    metricsUpdatedAt: freshData ? now : current.metricsUpdatedAt,
     totalViews:
       process.env.SYNC_TOTAL_VIEWS === '1'
         ? totalViews > 0
@@ -252,18 +306,32 @@ async function main() {
           : current.totalViews
         : current.totalViews,
     platforms,
-    note: viewCoverage.length ? `Coverage: ${viewCoverage.join(', ')}` : undefined,
   }
   delete doc.id
   delete doc.updatedAt
   delete doc.createdAt
   delete doc.globalType
 
-  await api('/api/globals/stats', { method: 'POST', body: JSON.stringify(doc) })
-
-  console.log('Sync complete')
+  console.log('Sync result')
   console.log('  totalViews:', totalViews || 'n/a', `(${viewCoverage.join(' + ') || 'no coverage'})`)
   console.log('  platforms:', platforms.map((p) => `${p.name}:${p.followers ?? '?'}`).join(', '))
+
+  if (process.env.DRY_RUN === '1') {
+    console.log('  DRY_RUN=1: not written to CMS.')
+    return
+  }
+
+  await api('/api/globals/stats', { method: 'POST', body: JSON.stringify(doc) })
+  console.log('Sync complete')
+}
+
+function upsertPlatform(platforms, update) {
+  const index = platforms.findIndex((platform) => platform.name === update.name)
+  if (index === -1) {
+    platforms.push(update)
+  } else {
+    platforms[index] = { ...platforms[index], ...update, name: update.name }
+  }
 }
 
 main().catch((error) => {

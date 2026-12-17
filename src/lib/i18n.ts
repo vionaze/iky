@@ -4,7 +4,15 @@ const seriesHref = 'https://www.tiktok.com/@damiann101/playlist/BerondongSebelah
 
 const en = {
   langLabel: 'Language',
-  nav: { work: 'Work', characters: 'Characters', about: 'About', contact: 'Contact' },
+  nav: {
+    work: 'Work',
+    characters: 'Characters',
+    about: 'About',
+    contact: 'Contact',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
+  },
+  skipToWork: 'Skip to work',
   footerNav: 'Explore',
   footerSocial: 'Social',
   footerTop: 'Back to top',
@@ -25,6 +33,8 @@ const en = {
     label: 'Selected Works',
     index: '01',
     title: 'Work',
+    previous: 'Previous work',
+    next: 'Next work',
     series: {
       title: 'Berondong Sebelah Rumah',
       meta: 'Series · 5 episodes',
@@ -58,7 +68,9 @@ const en = {
   },
   impact: {
     label: 'SOCIALS REACH',
+    section: 'Impact',
     index: '03',
+    updatedLabel: 'Updated',
     empty: 'Not available yet',
     note: 'Numbers are not connected yet. Views will sync automatically from official APIs; other metrics come from verified records.',
     metrics: [
@@ -108,7 +120,15 @@ export type Dict = typeof en
 
 const id: Dict = {
   langLabel: 'Bahasa',
-  nav: { work: 'Karya', characters: 'Karakter', about: 'Tentang', contact: 'Kontak' },
+  nav: {
+    work: 'Karya',
+    characters: 'Karakter',
+    about: 'Tentang',
+    contact: 'Kontak',
+    openMenu: 'Buka menu',
+    closeMenu: 'Tutup menu',
+  },
+  skipToWork: 'Lewati ke karya',
   footerNav: 'Jelajahi',
   footerSocial: 'Sosial',
   footerTop: 'Kembali ke atas',
@@ -129,6 +149,8 @@ const id: Dict = {
     label: 'Karya Pilihan',
     index: '01',
     title: 'Karya',
+    previous: 'Karya sebelumnya',
+    next: 'Karya berikutnya',
     series: {
       title: 'Berondong Sebelah Rumah',
       meta: 'Series · 5 episode',
@@ -162,15 +184,17 @@ const id: Dict = {
   },
   impact: {
     label: 'SOCIALS REACH',
+    section: 'Dampak',
     index: '03',
+    updatedLabel: 'Diperbarui',
     empty: 'Belum tersedia',
     note: 'Angka belum terhubung. Views akan diisi otomatis dari API resmi; metrik lain diisi dari data terverifikasi.',
     metrics: [
-      'Total views',
-      'Followers',
-      'Videos created',
-      'Completed campaigns',
-      'Nominations',
+      'Total tayangan',
+      'Pengikut',
+      'Video dibuat',
+      'Campaign selesai',
+      'Nominasi',
     ],
   },
   aboutMe: {

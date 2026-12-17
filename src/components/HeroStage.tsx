@@ -258,7 +258,7 @@ export default function HeroStage({
     <section ref={rootRef} id="top" className={styles.stage}>
       <div className={styles.grain} aria-hidden="true" />
 
-      <h1 className={styles.small}>
+      <h1 className={styles.small} aria-label={`${small} ${ghost}`}>
         {smallWords.map((word, index) => (
           <span key={index}>
             <span className={styles.word}>

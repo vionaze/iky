@@ -7,6 +7,7 @@ export type CharacterCard = {
 
 type CharacterGalleryProps = {
   index: string
+  sectionLabel: string
   kicker: string
   title: string
   intro: string
@@ -17,6 +18,7 @@ type CharacterGalleryProps = {
 
 export default function CharacterGallery({
   index,
+  sectionLabel,
   kicker,
   title,
   intro,
@@ -49,7 +51,7 @@ export default function CharacterGallery({
             </h2>
           </div>
           <span className="pt-1 text-[10px] uppercase tracking-[0.22em] text-pink">
-            {index} / Characters
+            {index} / {sectionLabel}
           </span>
         </div>
 

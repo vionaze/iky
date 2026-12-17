@@ -7,6 +7,7 @@ export const Home: GlobalConfig = {
     {
       name: 'hero',
       type: 'group',
+      admin: { hidden: true },
       fields: [
         { name: 'title', type: 'text', required: true, localized: true },
         { name: 'subtitle', type: 'textarea', localized: true },
@@ -42,6 +43,7 @@ export const Home: GlobalConfig = {
     {
       name: 'showreel',
       type: 'group',
+      admin: { hidden: true },
       fields: [
         { name: 'enabled', type: 'checkbox', defaultValue: false },
         { name: 'title', type: 'text', localized: true },
@@ -53,7 +55,7 @@ export const Home: GlobalConfig = {
       type: 'group',
       fields: [
         { name: 'title', type: 'text', localized: true },
-        { name: 'intro', type: 'textarea', localized: true },
+        { name: 'intro', type: 'textarea', localized: true, admin: { hidden: true } },
         {
           name: 'carousel',
           type: 'array',
@@ -75,6 +77,7 @@ export const Home: GlobalConfig = {
     {
       name: 'impact',
       type: 'group',
+      admin: { hidden: true },
       fields: [
         { name: 'title', type: 'text', localized: true },
         { name: 'intro', type: 'textarea', localized: true },
@@ -139,9 +142,10 @@ export const Home: GlobalConfig = {
     {
       name: 'about',
       type: 'group',
+      label: 'Process & Partners',
       fields: [
-        { name: 'title', type: 'text', localized: true },
-        { name: 'body', type: 'richText', localized: true },
+        { name: 'title', type: 'text', localized: true, admin: { hidden: true } },
+        { name: 'body', type: 'richText', localized: true, admin: { hidden: true } },
         {
           name: 'processWords',
           type: 'array',
@@ -159,11 +163,22 @@ export const Home: GlobalConfig = {
             { name: 'square', type: 'checkbox', defaultValue: false },
           ],
         },
-        { name: 'skills', type: 'array', fields: [{ name: 'name', type: 'text', localized: true }] },
-        { name: 'tools', type: 'array', fields: [{ name: 'name', type: 'text', localized: true }] },
+        {
+          name: 'skills',
+          type: 'array',
+          admin: { hidden: true },
+          fields: [{ name: 'name', type: 'text', localized: true }],
+        },
+        {
+          name: 'tools',
+          type: 'array',
+          admin: { hidden: true },
+          fields: [{ name: 'name', type: 'text', localized: true }],
+        },
         {
           name: 'process',
           type: 'group',
+          admin: { hidden: true },
           fields: [
             { name: 'title', type: 'text', localized: true },
             { name: 'body', type: 'richText', localized: true },
@@ -176,7 +191,7 @@ export const Home: GlobalConfig = {
       type: 'group',
       fields: [
         { name: 'title', type: 'text', localized: true },
-        { name: 'body', type: 'textarea', localized: true },
+        { name: 'body', type: 'textarea', localized: true, admin: { hidden: true } },
         { name: 'email', type: 'email' },
         { name: 'ctaLabel', type: 'text', localized: true },
       ],
@@ -190,6 +205,7 @@ export const Home: GlobalConfig = {
     {
       name: 'seo',
       type: 'group',
+      admin: { description: 'Dipakai untuk title, description, dan gambar Open Graph halaman.' },
       fields: [
         { name: 'metaTitle', type: 'text', localized: true },
         { name: 'metaDescription', type: 'textarea', localized: true },

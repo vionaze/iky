@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { LangToggle } from '@/components/LangToggle'
 import { getDict, type Locale } from '@/lib/i18n'
@@ -82,16 +82,57 @@ function SocialIcon({ name }: { name: string }) {
 
 export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProps) {
   const [locale, setLocale] = useState<Locale>(initialLocale)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
   const t = getDict(locale)
   const cms = locale === 'id' ? cmsId : cmsEn
+  const studioName = cms.header?.studioName || 'Ikymian Studios'
+
+  useEffect(() => {
+    if (!menuOpen) return
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target
+      if (target instanceof Node && !headerRef.current?.contains(target)) {
+        setMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [menuOpen])
 
   function changeLocale(next: Locale) {
     if (next === locale) return
 
     const apply = () => {
-      flushSync(() => setLocale(next))
+      flushSync(() => {
+        setLocale(next)
+        setMenuOpen(false)
+      })
       document.cookie = `lang=${next}; path=/; max-age=31536000; samesite=lax`
       document.documentElement.lang = next
+
+      const nextSeo = (next === 'id' ? cmsId : cmsEn).home?.seo
+      if (nextSeo?.metaTitle) {
+        document.title = nextSeo.metaTitle
+        document.querySelector('meta[property="og:title"]')?.setAttribute('content', nextSeo.metaTitle)
+      }
+      if (nextSeo?.metaDescription) {
+        document
+          .querySelector('meta[name="description"]')
+          ?.setAttribute('content', nextSeo.metaDescription)
+        document
+          .querySelector('meta[property="og:description"]')
+          ?.setAttribute('content', nextSeo.metaDescription)
+      }
     }
 
     const doc = document as Document & {
@@ -131,6 +172,14 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
   const contactTitle = cms.home?.contact?.title || t.contact.title
 
   const stats = cms.stats
+  const updatedAt = stats?.metricsUpdatedAt ? new Date(stats.metricsUpdatedAt) : null
+  const updatedLabel =
+    updatedAt && !Number.isNaN(updatedAt.getTime())
+      ? new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-US', {
+          dateStyle: 'medium',
+          timeZone: 'Asia/Jakarta',
+        }).format(updatedAt)
+      : null
   const followersTotal =
     Array.isArray(stats?.platforms) && stats.platforms.length > 0
       ? stats.platforms.reduce(
@@ -261,33 +310,85 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
         href="#work"
         className="sr-only focus:not-sr-only focus:fixed focus:left-0 focus:top-0 focus:z-50 focus:bg-ink focus:px-4 focus:py-3 focus:text-cream"
       >
-        Skip to work
+        {t.skipToWork}
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-line bg-cream/70 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-[84px] w-[min(1160px,calc(100%-32px))] items-center justify-between gap-4">
-          <a href="#top" className="flex items-center" aria-label="Ikymian Studios">
-            <span className="font-display text-[clamp(18px,2.1vw,30px)] font-semibold uppercase leading-none tracking-[0.12em]">
-              Ikymian Studios
+      <header
+        ref={headerRef}
+        className="sticky top-0 z-40 border-b border-line bg-cream/70 backdrop-blur-xl"
+      >
+        <div className="mx-auto flex min-h-[84px] w-[min(1160px,calc(100%-32px))] items-center justify-between gap-2 sm:gap-4">
+          <a
+            href="#top"
+            className="flex min-w-0 items-center"
+            aria-label={studioName}
+            onClick={() => setMenuOpen(false)}
+          >
+            <span className="whitespace-nowrap font-display text-[clamp(15px,4.2vw,18px)] font-semibold uppercase leading-none tracking-[0.08em] sm:text-[clamp(18px,2.1vw,30px)] sm:tracking-[0.12em]">
+              {studioName}
             </span>
           </a>
 
-          <nav
-            className="flex items-center gap-1 rounded-full border border-line bg-white/[0.04] p-1 sm:pl-3"
-            aria-label="Main"
-          >
-            {navItems.map((item: AnyRecord) => (
-              <a
-                key={item.href}
-                className="hidden rounded-full px-3 py-2 text-[13px] text-muted transition-colors hover:bg-white/[0.06] hover:text-pink sm:block"
-                href={item.href}
-              >
-                {item.label}
-              </a>
-            ))}
-            <LangToggle locale={locale} onChange={changeLocale} />
-          </nav>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+            <nav
+              className="flex items-center gap-1 rounded-full border border-line bg-white/[0.04] p-1 sm:pl-3"
+              aria-label="Main"
+            >
+              {navItems.map((item: AnyRecord) => (
+                <a
+                  key={item.href}
+                  className="hidden rounded-full px-3 py-2 text-[13px] text-muted transition-colors hover:bg-white/[0.06] hover:text-pink sm:block"
+                  href={item.href}
+                >
+                  {item.label}
+                </a>
+              ))}
+              <LangToggle locale={locale} label={t.langLabel} onChange={changeLocale} />
+            </nav>
+
+            <button
+              type="button"
+              className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-white/[0.04] text-ink transition-colors hover:border-pink/60 hover:bg-pink/10 sm:hidden"
+              aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? (
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <path d="M4 4l10 10M14 4L4 14" />
+                </svg>
+              ) : (
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <path d="M3 5h12M3 9h12M3 13h12" />
+                </svg>
+              )}
+            </button>
+          </div>
         </div>
+
+        {menuOpen ? (
+          <div
+            id="mobile-navigation"
+            className="absolute inset-x-0 top-full border-b border-line bg-cream-deep shadow-[0_30px_70px_-30px_rgba(0,0,0,0.85)] sm:hidden"
+          >
+            <nav
+              className="mx-auto grid w-[min(1160px,calc(100%-32px))] gap-1 py-4"
+              aria-label="Mobile navigation"
+            >
+              {navItems.map((item: AnyRecord) => (
+                <a
+                  key={item.href}
+                  className="rounded-xl px-4 py-3 text-[12px] uppercase tracking-[0.16em] text-ink transition-colors hover:bg-white/[0.06] hover:text-pink"
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          </div>
+        ) : null}
       </header>
 
       <main>
@@ -301,11 +402,15 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
         <WorksCarousel
           label={worksLabel}
           index={t.works.index}
+          sectionLabel={t.nav.work}
+          previousLabel={t.works.previous}
+          nextLabel={t.works.next}
           cards={carouselCards}
         />
 
         <CharacterGallery
           index={characters.index}
+          sectionLabel={t.nav.characters}
           kicker={characters.kicker}
           title={characters.title}
           intro={characters.intro}
@@ -321,7 +426,7 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
                 {impactLabel}
               </h2>
               <span className="text-[10px] uppercase tracking-[0.22em] text-pink">
-                {t.impact.index} / Impact
+                {t.impact.index} / {t.impact.section}
               </span>
             </div>
 
@@ -364,6 +469,11 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
               })}
             </dl>
 
+            {updatedLabel ? (
+              <p className="mt-10 border-t border-line pt-5 text-right text-[10px] uppercase tracking-[0.2em] text-muted/70">
+                {t.impact.updatedLabel} {updatedLabel}
+              </p>
+            ) : null}
           </div>
         </section>
 
@@ -374,7 +484,7 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
                 {aboutMe.title}
               </h2>
               <span className="text-[10px] uppercase tracking-[0.22em] text-pink">
-                {t.about.index} / About
+                {t.about.index} / {t.about.label}
               </span>
             </div>
 
@@ -456,7 +566,7 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
 
           <div className="relative z-10 mx-auto flex w-[min(1160px,calc(100%-32px))] flex-col items-center text-center">
             <span className="text-[10px] uppercase tracking-[0.22em] text-pink">
-              {t.contact.index} / Contact
+              {t.contact.index} / {t.contact.label}
             </span>
 
             <div className="mt-8 flex flex-col items-center gap-8 md:flex-row md:justify-center md:gap-12">

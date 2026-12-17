@@ -208,7 +208,7 @@ export interface Media {
   };
 }
 /**
- * Portfolio karya. Tambah item per kategori: Series (dengan episode di dalamnya), Film, Short Film, Music Video, Tutorial. Isi link tujuan dan thumbnail/preview.
+ * Portfolio karya. Kartu Selected Works memakai Title, Category, Media pertama, Link, dan Order. Tambah item per kategori: Series, Film, Short Film, Music Video, Tutorial. Field konteks, role, tools, linkLabel, dan preview disiapkan untuk pengembangan detail karya.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
@@ -697,6 +697,9 @@ export interface Home {
    * Teks marquee besar di footer.
    */
   footerMarquee?: string | null;
+  /**
+   * Dipakai untuk title, description, dan gambar Open Graph halaman.
+   */
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;

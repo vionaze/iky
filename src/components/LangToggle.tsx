@@ -5,15 +5,17 @@ import type { Locale } from '@/lib/i18n'
 export function LangToggle({
   locale,
   onChange,
+  label = 'Language',
 }: {
   locale: Locale
   onChange: (next: Locale) => void
+  label?: string
 }) {
   return (
     <div
       className="inline-flex items-center gap-0.5 rounded-full bg-white/[0.06] p-0.5"
       role="group"
-      aria-label="Language"
+      aria-label={label}
     >
       {(['en', 'id'] as const).map((code) => (
         <button

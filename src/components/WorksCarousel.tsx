@@ -15,10 +15,20 @@ export type WorkCard = {
 type WorksCarouselProps = {
   label: string
   index: string
+  sectionLabel: string
   cards: WorkCard[]
+  previousLabel: string
+  nextLabel: string
 }
 
-export default function WorksCarousel({ label, index, cards }: WorksCarouselProps) {
+export default function WorksCarousel({
+  label,
+  index,
+  sectionLabel,
+  cards,
+  previousLabel,
+  nextLabel,
+}: WorksCarouselProps) {
   const rootRef = useRef<HTMLElement>(null)
   const prevRef = useRef<HTMLButtonElement>(null)
   const nextRef = useRef<HTMLButtonElement>(null)
@@ -66,7 +76,7 @@ export default function WorksCarousel({ label, index, cards }: WorksCarouselProp
     <section id="work" ref={rootRef} className={styles.section}>
       <div className={styles.head}>
         <p className={styles.kicker}>
-          {index} / Work
+          {index} / {sectionLabel}
         </p>
         <h2 className={styles.title}>{label}</h2>
       </div>
@@ -100,7 +110,7 @@ export default function WorksCarousel({ label, index, cards }: WorksCarouselProp
         ref={prevRef}
         type="button"
         className={`${styles.navButton} ${styles.prev}`}
-        aria-label="Previous work"
+        aria-label={previousLabel}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <polyline points="15 6 9 12 15 18" />
@@ -111,7 +121,7 @@ export default function WorksCarousel({ label, index, cards }: WorksCarouselProp
         ref={nextRef}
         type="button"
         className={`${styles.navButton} ${styles.next}`}
-        aria-label="Next work"
+        aria-label={nextLabel}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <polyline points="9 6 15 12 9 18" />

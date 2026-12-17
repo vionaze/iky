@@ -5,6 +5,7 @@
  * - uploads/reuses the new work posters and The Xilvans Family character art
  * - fills the Projects collection with the current portfolio works
  * - replaces the About visual with the family logo and fills the Characters section
+ * - stores CapCut/AKOOL partner logos in Media and updates Home partners + SEO fields
  * - adds the Characters anchor to the header navigation (EN + ID)
  *
  * Usage:
@@ -17,6 +18,20 @@ const BASE = process.env.BASE_URL || 'http://localhost:3000'
 const EMAIL = process.env.ADMIN_EMAIL || 'admin@ikymianstudios.si'
 const PASSWORD = process.env.ADMIN_PASSWORD || 'Ikymian!2026#Studio'
 const FAMILY_LINK = 'https://www.instagram.com/ikymianvt/'
+const SEO_TITLE = 'Ikymian Studios — AI Filmmaker & Content Creator'
+const SEO_DESCRIPTION = {
+  en: 'Portfolio of Ikymian Studios — series, film, music video, and tutorial with an AI-driven creative approach.',
+  id: 'Portfolio Ikymian Studios — series, film, music video, dan tutorial dengan pendekatan kreatif berbasis AI.',
+}
+
+const mimeFor = (filename) =>
+  ({
+    '.webp': 'image/webp',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.svg': 'image/svg+xml',
+  })[filename.slice(filename.lastIndexOf('.')).toLowerCase()] || 'application/octet-stream'
 
 let token = ''
 
@@ -62,7 +77,7 @@ async function uploadMedia({ title, file, filename, altEn, altId }) {
     '_payload',
     JSON.stringify({ title, sourceType: 'upload', mediaType: 'image' }),
   )
-  form.append('file', new Blob([bytes], { type: 'image/webp' }), filename)
+  form.append('file', new Blob([bytes], { type: mimeFor(filename) }), filename)
 
   const res = await fetch(`${BASE}/api/media`, {
     method: 'POST',
@@ -373,8 +388,44 @@ async function main() {
     characterItems.push({ name: character.name, image: mediaId })
   }
 
+  const partnerLogos = [
+    {
+      name: 'CapCut',
+      title: 'CapCut partner logo',
+      file: 'public/images/partners/capcut.svg',
+      filename: 'capcut.svg',
+      invert: true,
+      altEn: 'CapCut',
+      altId: 'CapCut',
+    },
+    {
+      name: 'AKOOL',
+      title: 'AKOOL partner logo',
+      file: 'public/images/partners/akool.png',
+      filename: 'akool.png',
+      invert: false,
+      altEn: 'AKOOL',
+      altId: 'AKOOL',
+    },
+  ]
+  const partnerIds = {}
+  for (const logo of partnerLogos) {
+    partnerIds[logo.name] = await ensureMedia(logo)
+  }
+
   const homeEn = await api('/api/globals/home?locale=en&depth=0')
   const aboutMeEn = homeEn.aboutMe || {}
+  const currentPartners = Array.isArray(homeEn.about?.partners) ? homeEn.about.partners : []
+  const partners = partnerLogos.map((logo) => {
+    const existingPartner = currentPartners.find((partner) => partner.name === logo.name)
+    return {
+      ...(existingPartner?.id ? { id: existingPartner.id } : {}),
+      name: logo.name,
+      logo: partnerIds[logo.name],
+      invert: Boolean(logo.invert),
+      square: false,
+    }
+  })
   await updateGlobal('home', {
     aboutMe: { ...aboutMeEn, image: logoId },
     characters: {
@@ -386,9 +437,15 @@ async function main() {
       link: FAMILY_LINK,
       items: characterItems,
     },
+    about: { ...(homeEn.about || {}), partners },
     works: {
       ...(homeEn.works || {}),
       intro: 'Series, films, music videos, and tutorials from the Ikymian Studios universe.',
+    },
+    seo: {
+      ...(homeEn.seo || {}),
+      metaTitle: SEO_TITLE,
+      metaDescription: SEO_DESCRIPTION.en,
     },
   })
 
@@ -411,6 +468,11 @@ async function main() {
         ...(homeId.works || {}),
         intro: 'Series, film, music video, dan tutorial dari universe Ikymian Studios.',
       },
+      seo: {
+        ...(homeId.seo || {}),
+        metaTitle: SEO_TITLE,
+        metaDescription: SEO_DESCRIPTION.id,
+      },
     },
     'id',
   )
@@ -426,7 +488,7 @@ async function updateHeaderNavigation() {
   const findRow = (href) => rowsEn.find((row) => row.href === href)
   const navEn = [
     { ...(findRow('#work') || {}), label: 'Work', href: '#work' },
-    { label: 'Characters', href: '#characters' },
+    { ...(findRow('#characters') || {}), label: 'Characters', href: '#characters' },
     { ...(findRow('#about') || {}), label: 'About', href: '#about' },
     { ...(findRow('#contact') || {}), label: 'Contact', href: '#contact' },
   ]

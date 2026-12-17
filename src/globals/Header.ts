@@ -5,8 +5,8 @@ export const Header: GlobalConfig = {
   access: { read: () => true },
   fields: [
     { name: 'studioName', type: 'text', required: true, localized: true, defaultValue: 'Ikymian Studios' },
-    { name: 'tagline', type: 'text', localized: true },
-    { name: 'logo', type: 'upload', relationTo: 'media' },
+    { name: 'tagline', type: 'text', localized: true, admin: { hidden: true } },
+    { name: 'logo', type: 'upload', relationTo: 'media', admin: { hidden: true } },
     {
       name: 'navItems',
       type: 'array',
@@ -18,6 +18,7 @@ export const Header: GlobalConfig = {
     {
       name: 'cta',
       type: 'group',
+      admin: { hidden: true },
       fields: [
         { name: 'label', type: 'text', localized: true },
         { name: 'href', type: 'text' },
