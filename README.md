@@ -83,6 +83,10 @@ Jalankan `pnpm payload migrate` setiap ada migrasi baru di `src/migrations`.
 Saat ini Payload berjalan dengan `push: false` di production, jadi skema hanya
 berubah lewat migrasi.
 
+Jika `package.json` dan lockfile tidak berubah, langkah `pnpm install` boleh
+dilewati. Pada sesi non-interaktif tanpa TTY, tambahkan `CI=true` di depan
+`pnpm install` agar pnpm tidak berhenti meminta konfirmasi purge `node_modules`.
+
 ### Backup
 
 ```sh
