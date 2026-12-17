@@ -1,6 +1,7 @@
 import * as migration_20261018_205539_init from './20261018_205539_init';
 import * as migration_20261021_133144_editable_content from './20261021_133144_editable_content';
 import * as migration_20261021_215800_text_nominations from './20261021_215800_text_nominations';
+import * as migration_20261217_180138_add_xilvans_characters from './20261217_180138_add_xilvans_characters';
 
 export const migrations = [
   {
@@ -11,11 +12,16 @@ export const migrations = [
   {
     up: migration_20261021_133144_editable_content.up,
     down: migration_20261021_133144_editable_content.down,
-    name: '20261021_133144_editable_content'
+    name: '20261021_133144_editable_content',
   },
   {
     up: migration_20261021_215800_text_nominations.up,
     down: migration_20261021_215800_text_nominations.down,
-    name: '20261021_215800_text_nominations'
+    name: '20261021_215800_text_nominations',
+  },
+  {
+    up: migration_20261217_180138_add_xilvans_characters.up,
+    down: migration_20261217_180138_add_xilvans_characters.down,
+    name: '20261217_180138_add_xilvans_characters'
   },
 ];

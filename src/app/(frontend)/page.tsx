@@ -13,8 +13,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: 'Ikymian Studios — AI Filmmaker & Content Creator',
     description:
       locale === 'id'
-        ? 'Portfolio Ikymian Studios — series, music video, short film, dan tutorial dengan pendekatan kreatif berbasis AI.'
-        : 'Portfolio of Ikymian Studios — series, music video, short film, and tutorial with an AI-driven creative approach.',
+        ? 'Portfolio Ikymian Studios — series, film, music video, dan tutorial dengan pendekatan kreatif berbasis AI.'
+        : 'Portfolio of Ikymian Studios — series, film, music video, and tutorial with an AI-driven creative approach.',
     alternates: { canonical: 'https://ikymianstudios.si/' },
     openGraph: {
       title: 'Ikymian Studios — AI Filmmaker & Content Creator',

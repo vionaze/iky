@@ -57,7 +57,11 @@ export const Home: GlobalConfig = {
         {
           name: 'carousel',
           type: 'array',
-          admin: { description: 'Kartu di section Selected Works (urutan sesuai tampil).' },
+          admin: {
+            hidden: true,
+            description:
+              'DEPRECATED — Selected Works kini diambil otomatis dari collection Projects. Field ini dipertahankan untuk data lama dan tidak dipakai landing page.',
+          },
           fields: [
             { name: 'title', type: 'text', localized: true, required: true },
             { name: 'kicker', type: 'text', localized: true },
@@ -88,6 +92,48 @@ export const Home: GlobalConfig = {
         { name: 'p2', type: 'textarea', localized: true },
         { name: 'p3', type: 'textarea', localized: true },
         { name: 'closing', type: 'text', localized: true },
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          admin: {
+            description: 'Gambar di samping About Me. Saat ini memakai logo The Xilvans Family.',
+          },
+        },
+      ],
+    },
+    {
+      name: 'characters',
+      type: 'group',
+      admin: {
+        description: 'Section Visual Character — The Xilvans Family. Gambar, urutan, nama, dan tautan dapat diubah di sini.',
+      },
+      fields: [
+        { name: 'kicker', type: 'text', localized: true },
+        { name: 'title', type: 'text', localized: true },
+        { name: 'intro', type: 'textarea', localized: true },
+        { name: 'linkLabel', type: 'text', localized: true },
+        { name: 'link', type: 'text' },
+        {
+          name: 'items',
+          type: 'array',
+          labels: { singular: 'Character', plural: 'Characters' },
+          admin: { description: 'Urutan karakter mengikuti urutan di daftar ini.' },
+          fields: [
+            { name: 'name', type: 'text', required: true },
+            {
+              name: 'image',
+              type: 'upload',
+              relationTo: 'media',
+              admin: { description: 'Portrait/visual character (rasio 9:16).' },
+            },
+            {
+              name: 'href',
+              type: 'text',
+              admin: { description: 'Opsional — tautan khusus karakter ini.' },
+            },
+          ],
+        },
       ],
     },
     {

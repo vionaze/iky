@@ -208,7 +208,7 @@ export interface Media {
   };
 }
 /**
- * Portfolio karya. Tambah item per kategori: Series (dengan episode di dalamnya), Tutorial, Short Film, Music Video. Isi link tujuan dan thumbnail/preview.
+ * Portfolio karya. Tambah item per kategori: Series (dengan episode di dalamnya), Film, Short Film, Music Video, Tutorial. Isi link tujuan dan thumbnail/preview.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
@@ -217,7 +217,7 @@ export interface Project {
   id: number;
   title: string;
   slug: string;
-  category: 'series' | 'music-video' | 'short-film' | 'tutorial';
+  category: 'series' | 'film' | 'music-video' | 'short-film' | 'tutorial';
   context?: string | null;
   /**
    * Khusus Series: daftar episode (judul, durasi, link).
@@ -558,7 +558,7 @@ export interface Home {
     title?: string | null;
     intro?: string | null;
     /**
-     * Kartu di section Selected Works (urutan sesuai tampil).
+     * DEPRECATED — Selected Works kini diambil otomatis dari collection Projects. Field ini dipertahankan untuk data lama dan tidak dipakai landing page.
      */
     carousel?:
       | {
@@ -586,6 +586,37 @@ export interface Home {
     p2?: string | null;
     p3?: string | null;
     closing?: string | null;
+    /**
+     * Gambar di samping About Me. Saat ini memakai logo The Xilvans Family.
+     */
+    image?: (number | null) | Media;
+  };
+  /**
+   * Section Visual Character — The Xilvans Family. Gambar, urutan, nama, dan tautan dapat diubah di sini.
+   */
+  characters?: {
+    kicker?: string | null;
+    title?: string | null;
+    intro?: string | null;
+    linkLabel?: string | null;
+    link?: string | null;
+    /**
+     * Urutan karakter mengikuti urutan di daftar ini.
+     */
+    items?:
+      | {
+          name: string;
+          /**
+           * Portrait/visual character (rasio 9:16).
+           */
+          image?: (number | null) | Media;
+          /**
+           * Opsional — tautan khusus karakter ini.
+           */
+          href?: string | null;
+          id?: string | null;
+        }[]
+      | null;
   };
   about?: {
     title?: string | null;
@@ -842,6 +873,24 @@ export interface HomeSelect<T extends boolean = true> {
         p2?: T;
         p3?: T;
         closing?: T;
+        image?: T;
+      };
+  characters?:
+    | T
+    | {
+        kicker?: T;
+        title?: T;
+        intro?: T;
+        linkLabel?: T;
+        link?: T;
+        items?:
+          | T
+          | {
+              name?: T;
+              image?: T;
+              href?: T;
+              id?: T;
+            };
       };
   about?:
     | T

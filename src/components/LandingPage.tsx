@@ -7,23 +7,24 @@ import { getDict, type Locale } from '@/lib/i18n'
 import HeroStage from '@/components/HeroStage'
 import Jellyfish from '@/components/Jellyfish'
 import WorksCarousel from '@/components/WorksCarousel'
+import CharacterGallery from '@/components/CharacterGallery'
 import LoopingWords from '@/components/LoopingWords'
 import ContactCta from '@/components/ContactCta'
 import MagicDust from '@/components/MagicDust'
 import CountUp from '@/components/CountUp'
+import {
+  FALLBACK_CATEGORY_IMAGES,
+  FALLBACK_FAMILY_LOGO,
+  getFallbackCharacters,
+  getFallbackWorks,
+  getWorkCategoryLabel,
+} from '@/lib/fallbackContent'
 
 type AnyRecord = Record<string, any>
 
 const partners = [
   { name: 'CapCut', src: '/images/partners/capcut.svg', invert: true },
-  { name: 'OiiOii', src: '/images/partners/oiioii.png' },
-  { name: 'Pixmax', src: '/images/partners/pixmax.svg' },
-  { name: 'TopMediai', src: '/images/partners/topmediai.png', square: true },
-  { name: 'OpenArt', src: '/images/partners/openart.png', invert: true, square: true },
   { name: 'AKOOL', src: '/images/partners/akool.png' },
-  { name: 'Nemo Video', src: '/images/partners/nemo.png' },
-  { name: 'Wizstar', src: '/images/partners/wizstar.png' },
-  { name: 'Pollo AI', src: '/images/partners/pollo.png' },
 ]
 
 type LandingProps = {
@@ -120,56 +121,16 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
       ? cmsNavItems
       : [
           { label: t.nav.work, href: '#work' },
+          { label: t.nav.characters, href: '#characters' },
           { label: t.nav.about, href: '#about' },
           { label: t.nav.contact, href: '#contact' },
         ]
 
-  const heroTitle = cms.home?.hero?.title || t.hero.title
-  const heroLead = cms.home?.hero?.subtitle || t.hero.lead
-  const ctaPrimaryLabel = cms.home?.hero?.ctaPrimary?.label || t.hero.primary
-  const ctaSecondaryLabel = cms.home?.hero?.ctaSecondary?.label || t.hero.secondary
   const worksLabel = cms.home?.works?.title || t.works.label
   const impactLabel = t.impact.label
   const contactTitle = cms.home?.contact?.title || t.contact.title
 
-  const formatDocs = Array.isArray(cms.formats) ? cms.formats : []
-  const formats =
-    formatDocs.length > 0
-      ? formatDocs.map((item: AnyRecord) => ({
-          name: item.title,
-          href: item.link,
-          poster: item.media?.[0]?.url ?? null,
-        }))
-      : t.works.formats
-
   const stats = cms.stats
-  const updatedAt = stats?.metricsUpdatedAt ? new Date(stats.metricsUpdatedAt) : null
-  const updatedLabel = updatedAt
-    ? new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-US', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(updatedAt)
-    : null
-
-  const seriesDoc = cms.series
-  const seriesTitle = seriesDoc?.title || t.works.series.title
-  const seriesDesc = seriesDoc?.context || t.works.series.desc
-  const seriesHref = seriesDoc?.link || t.works.series.href
-  const seriesPoster = seriesDoc?.media?.[0]?.url || '/images/works/berondong/ep01.jpg'
-  const episodeList =
-    Array.isArray(seriesDoc?.episodes) && seriesDoc.episodes.length > 0
-      ? seriesDoc.episodes.map((episode: AnyRecord) => ({
-          ep: episode.label,
-          title: episode.title,
-          duration: episode.duration,
-          href: episode.href,
-        }))
-      : t.works.episodes
-  const seriesMeta =
-    locale === 'id'
-      ? `Series \u00b7 ${episodeList.length} episode`
-      : `Series \u00b7 ${episodeList.length} episodes`
-
   const followersTotal =
     Array.isArray(stats?.platforms) && stats.platforms.length > 0
       ? stats.platforms.reduce(
@@ -193,10 +154,6 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
           .filter(Boolean)
       : []
 
-  const formatStat = (value: number | null) =>
-    typeof value === 'number'
-      ? value.toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')
-      : t.impact.empty
   const email = cms.home?.contact?.email || cms.footer?.email || t.contact.email
   const footerCopyright = cms.footer?.copyright || t.footer
   const socials =
@@ -221,6 +178,38 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
     closing: cms.home?.aboutMe?.closing || t.aboutMe.closing,
   }
 
+  const aboutVisualUrl = cms.home?.aboutMe?.image?.url || FALLBACK_FAMILY_LOGO
+  const aboutVisualAlt = cms.home?.aboutMe?.image?.alt || t.characters.logoAlt
+
+  const cmsCharacterItems: Array<{ name: string; image: string; alt?: string; href?: string }> =
+    Array.isArray(cms.home?.characters?.items)
+      ? cms.home.characters.items.flatMap((item: AnyRecord) => {
+          const image = item?.image
+          const imageUrl = image?.url as string | undefined
+          return item?.name && imageUrl
+            ? [
+                {
+                  name: item.name as string,
+                  image: imageUrl,
+                  alt: image?.alt as string | undefined,
+                  href: item.href || undefined,
+                },
+              ]
+            : []
+        })
+      : []
+
+  const characterItems = cmsCharacterItems.length > 0 ? cmsCharacterItems : getFallbackCharacters()
+
+  const characters = {
+    index: t.characters.index,
+    kicker: cms.home?.characters?.kicker || t.characters.kicker,
+    title: cms.home?.characters?.title || t.characters.title,
+    intro: cms.home?.characters?.intro || t.characters.intro,
+    linkLabel: cms.home?.characters?.linkLabel || t.characters.linkLabel,
+    link: cms.home?.characters?.link || t.characters.link,
+  }
+
   const processWords =
     Array.isArray(cms.home?.about?.processWords) && cms.home.about.processWords.length > 0
       ? cms.home.about.processWords.map((item: AnyRecord) => item.word).filter(Boolean)
@@ -240,33 +229,6 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
         }))
       : partners
 
-  const carouselFallbackImages = [
-    seriesPoster,
-    seriesPoster,
-    seriesPoster,
-    seriesPoster,
-    seriesPoster,
-    '/images/hero-1.png',
-    '/images/hero-2.png',
-    '/images/hero-3.webp',
-  ]
-
-  const cmsCarousel = Array.isArray(cms.home?.works?.carousel) ? cms.home.works.carousel : []
-
-  const categoryLabels: Record<string, string> = {
-    series: 'Series',
-    tutorial: 'Tutorial AI',
-    'short-film': 'Short Film',
-    'music-video': 'Music Video',
-  }
-
-  const categoryFallback: Record<string, string> = {
-    series: seriesPoster,
-    tutorial: '/images/hero-1.png',
-    'short-film': '/images/hero-2.png',
-    'music-video': '/images/hero-3.webp',
-  }
-
   const cmsProjects = Array.isArray(cms.portfolios) ? cms.portfolios : []
 
   const portfolioCards = cmsProjects
@@ -276,40 +238,18 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
       const episodeCount = Array.isArray(item.episodes) ? item.episodes.length : 0
 
       return {
-        img: firstMedia?.url || categoryFallback[item.category] || seriesPoster,
-        kicker: categoryLabels[item.category] || '',
-        meta: item.category === 'series' ? (episodeCount > 0 ? `${episodeCount} Episodes` : 'Series') : '',
+        img: firstMedia?.url || FALLBACK_CATEGORY_IMAGES[item.category] || '/images/hero-1.png',
+        kicker: getWorkCategoryLabel(item.category, locale),
+        meta:
+          item.category === 'series' && episodeCount > 0
+            ? `${episodeCount} ${locale === 'id' ? 'Episode' : 'Episodes'}`
+            : '',
         title: item.title,
         href: item.link || '#work',
       }
     })
 
-  const carouselCards =
-    portfolioCards.length > 0
-      ? portfolioCards.length >= 8
-        ? portfolioCards
-        : Array.from({ length: Math.ceil(8 / portfolioCards.length) }).flatMap(() => portfolioCards)
-      : cmsCarousel.length > 0
-      ? cmsCarousel.map((item: AnyRecord, index: number) => ({
-          img: item.image?.url || carouselFallbackImages[index % carouselFallbackImages.length],
-          kicker: item.kicker || '',
-          meta: item.meta || '',
-          title: item.title || '',
-          href: item.href || '#work',
-        }))
-      : [
-          { img: seriesPoster, kicker: 'Series', meta: '05 Episodes', title: seriesTitle, href: seriesHref },
-          ...episodeList.slice(1).map((episode: AnyRecord) => ({
-            img: seriesPoster,
-            kicker: 'Series',
-            meta: episode.ep,
-            title: episode.title,
-            href: seriesHref,
-          })),
-          { img: '/images/hero-1.png', kicker: 'Tutorial AI', title: 'AI Tutorial', href: '#work' },
-          { img: '/images/hero-2.png', kicker: 'Short Film', title: 'Short Film', href: '#work' },
-          { img: '/images/hero-3.webp', kicker: 'Music Video', title: 'Music Video', href: '#work' },
-        ]
+  const carouselCards = portfolioCards.length > 0 ? portfolioCards : getFallbackWorks(locale)
 
   const marqueeText = cms.home?.footerMarquee || 'Ikymian Studios • Caisart Felix •'
 
@@ -364,7 +304,17 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
           cards={carouselCards}
         />
 
-        <section id="impact" className="border-t border-line bg-pink/[0.16] py-20 md:py-28">
+        <CharacterGallery
+          index={characters.index}
+          kicker={characters.kicker}
+          title={characters.title}
+          intro={characters.intro}
+          linkLabel={characters.linkLabel}
+          link={characters.link}
+          items={characterItems}
+        />
+
+        <section id="impact" className="scroll-mt-24 border-t border-line bg-pink/[0.16] py-20 md:py-28">
           <div className="mx-auto w-[min(1160px,calc(100%-32px))]">
             <div className="flex flex-wrap items-baseline justify-between gap-4">
               <h2 className="font-display text-[clamp(2rem,3.6vw,2.75rem)] font-medium tracking-[-0.035em]">
@@ -417,7 +367,7 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
           </div>
         </section>
 
-        <section id="about" className="border-t border-line py-16 md:py-20">
+        <section id="about" className="scroll-mt-24 border-t border-line py-16 md:py-20">
           <div className="mx-auto w-[min(1160px,calc(100%-32px))]">
             <div className="flex flex-wrap items-baseline justify-between gap-4">
               <h2 className="font-display text-[clamp(2rem,3.6vw,2.75rem)] font-medium tracking-[-0.035em]">
@@ -452,15 +402,18 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
                 </div>
               </div>
 
-              <div className="lg:col-span-5">
-                <div className="overflow-hidden rounded-[22px] border border-line lg:sticky lg:top-28">
+              <div className="lg:col-span-5 lg:sticky lg:top-28">
+                <div className="overflow-hidden rounded-[22px] border border-line bg-[#050714]">
                   <img
-                    src="/images/about/caisart.jpg"
-                    alt="M. Rizki Firmansyah — Ikymian Studios"
+                    src={aboutVisualUrl}
+                    alt={aboutVisualAlt}
                     className="aspect-[4/5] w-full object-cover"
                     loading="lazy"
                   />
                 </div>
+                <p className="mt-4 text-center text-[10px] uppercase tracking-[0.22em] text-muted">
+                  {t.characters.title} · {t.characters.kicker}
+                </p>
               </div>
             </div>
 
@@ -493,7 +446,7 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
 
         <section
           id="contact"
-          className="relative overflow-hidden border-t border-line py-20 md:py-28"
+          className="relative scroll-mt-24 overflow-hidden border-t border-line py-20 md:py-28"
           style={{
             background:
               'radial-gradient(ellipse 55% 75% at 85% 18%, rgba(255,138,193,0.3), transparent 62%), radial-gradient(ellipse 50% 70% at 6% 92%, rgba(111,141,255,0.22), transparent 64%), #0f1438',

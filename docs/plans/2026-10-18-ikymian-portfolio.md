@@ -182,6 +182,8 @@ Ini baseline CSS, bukan klaim bahwa tekstur cair sudah selesai secara visual. Pe
 
 **Revisi kelima, 19 Oktober 2026 — frontend akan dirombak.** Pengguna menyatakan ingin merombak frontend. Brief di bagian ini (krim, biru susu, pink, indigo, kalem, tipografi lapang, gerak ringan) tetap menjadi acuan; implementasi saat ini adalah iterasi, bukan hasil final. Skill yang terpasang dan boleh dipakai: `frontend-design`, `tailwind-design-system`, `responsive-design`, dan `threejs-*`.
 
+**Revisi kedelapan belas, 18 Desember 2026 — portfolio dipulihkan dan The Xilvans Family masuk.** Database CMS yang hilang dipulihkan, lalu konten dilengkapi: foto About diganti logo The Xilvans Family; section **Visual Character** menampilkan 10 character AI dengan CTA Instagram; kategori **Film** ditambahkan; drama kedua, VESPERION: The Unchained, tutorial Celebrity Arrest, poster MIRAGE, dan poster The Fading masuk Projects. Partner dibatasi ke CapCut dan AKOOL. Selected Works kini menampilkan semua karya published secara unik dari Projects; field carousel lama disembunyikan di admin.
+
 Tipografi besar dan lapang, navigasi pendek, garis pembatas tipis, sudut media lembut, dan maksimal satu pola hover sederhana. Tidak ada marquee, scroll hijacking, cursor khusus, atau efek gerak terus-menerus. Hormati `prefers-reduced-motion` bila transisi ditambahkan.
 
 ## Struktur satu halaman

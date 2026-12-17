@@ -6,7 +6,7 @@ export const Projects: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'link', '_status', 'order', 'updatedAt'],
     description:
-      'Portfolio karya. Tambah item per kategori: Series (dengan episode di dalamnya), Tutorial, Short Film, Music Video. Isi link tujuan dan thumbnail/preview.',
+      'Portfolio karya. Tambah item per kategori: Series (dengan episode di dalamnya), Film, Short Film, Music Video, Tutorial. Isi link tujuan dan thumbnail/preview.',
   },
   versions: { drafts: true },
   access: {
@@ -22,6 +22,7 @@ export const Projects: CollectionConfig = {
       required: true,
       options: [
         { label: 'Series', value: 'series' },
+        { label: 'Film', value: 'film' },
         { label: 'Music Video', value: 'music-video' },
         { label: 'Short Film', value: 'short-film' },
         { label: 'Tutorial', value: 'tutorial' },

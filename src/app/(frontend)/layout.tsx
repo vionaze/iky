@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   description:
-    'Portfolio of Ikymian Studios — series, music video, short film, and tutorial with an AI-driven creative approach.',
+    'Portfolio of Ikymian Studios — series, film, music video, and tutorial with an AI-driven creative approach.',
 }
 
 export default async function FrontendLayout({ children }: { children: React.ReactNode }) {

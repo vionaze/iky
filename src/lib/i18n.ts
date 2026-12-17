@@ -4,7 +4,7 @@ const seriesHref = 'https://www.tiktok.com/@damiann101/playlist/BerondongSebelah
 
 const en = {
   langLabel: 'Language',
-  nav: { work: 'Work', about: 'About', contact: 'Contact' },
+  nav: { work: 'Work', characters: 'Characters', about: 'About', contact: 'Contact' },
   footerNav: 'Explore',
   footerSocial: 'Social',
   footerTop: 'Back to top',
@@ -17,7 +17,7 @@ const en = {
   hero: {
     eyebrow: 'AI Filmmaker & Content Creator',
     title: 'Stories, music, and ideas turned into visuals.',
-    lead: 'Series, music videos, short films, and tutorials with an AI-driven creative approach.',
+    lead: 'Series, films, music videos, and tutorials with an AI-driven creative approach.',
     primary: 'View Work',
     secondary: 'Start a Project',
   },
@@ -46,9 +46,19 @@ const en = {
       { name: 'Music Video', href: 'https://www.instagram.com/reel/DejefTNSRs7/' },
     ],
   },
+  characters: {
+    index: '02',
+    kicker: 'Visual Character',
+    title: 'The Xilvans Family',
+    intro:
+      'Ten AI visual characters from The Xilvans Family — a dark, cinematic universe built character by character.',
+    linkLabel: 'See more on Instagram',
+    link: 'https://www.instagram.com/ikymianvt/',
+    logoAlt: 'The Xilvans Family logo',
+  },
   impact: {
     label: 'SOCIALS REACH',
-    index: '02',
+    index: '03',
     empty: 'Not available yet',
     note: 'Numbers are not connected yet. Views will sync automatically from official APIs; other metrics come from verified records.',
     metrics: [
@@ -69,9 +79,9 @@ const en = {
   },
   about: {
     label: 'About',
-    index: '03',
+    index: '04',
     title: 'A small studio for big feelings.',
-    lead: 'Series, music videos, short films, and tutorials — exploring how ideas become stories and visuals through AI.',
+    lead: 'Series, films, music videos, and tutorials — exploring how ideas become stories and visuals through AI.',
     body: 'Berondong Sebelah Rumah is a five-episode AI micro-drama, made with CapCut and Seedance 2.5.',
     processLabel: 'Process',
     process: ['Story direction', 'Visuals & characters', 'Editing & sound', 'Publishing'],
@@ -79,7 +89,7 @@ const en = {
   },
   contact: {
     label: 'Contact',
-    index: '04',
+    index: '05',
     title: "Let's make something.",
     email: 'ariesiky8@gmail.com',
     cta: 'Start a collaboration',
@@ -98,7 +108,7 @@ export type Dict = typeof en
 
 const id: Dict = {
   langLabel: 'Bahasa',
-  nav: { work: 'Karya', about: 'Tentang', contact: 'Kontak' },
+  nav: { work: 'Karya', characters: 'Karakter', about: 'Tentang', contact: 'Kontak' },
   footerNav: 'Jelajahi',
   footerSocial: 'Sosial',
   footerTop: 'Kembali ke atas',
@@ -111,7 +121,7 @@ const id: Dict = {
   hero: {
     eyebrow: 'AI Filmmaker & Content Creator',
     title: 'Cerita, musik, dan ide yang menjadi visual.',
-    lead: 'Series, music video, short film, dan tutorial dengan pendekatan kreatif berbasis AI.',
+    lead: 'Series, film, music video, dan tutorial dengan pendekatan kreatif berbasis AI.',
     primary: 'Lihat Karya',
     secondary: 'Diskusi Kolaborasi',
   },
@@ -140,9 +150,19 @@ const id: Dict = {
       { name: 'Music Video', href: 'https://www.instagram.com/reel/DejefTNSRs7/' },
     ],
   },
+  characters: {
+    index: '02',
+    kicker: 'Karakter Visual',
+    title: 'The Xilvans Family',
+    intro:
+      'Sepuluh karakter visual AI dari The Xilvans Family — universe sinematik gelap yang dibangun karakter demi karakter.',
+    linkLabel: 'Lihat di Instagram',
+    link: 'https://www.instagram.com/ikymianvt/',
+    logoAlt: 'Logo The Xilvans Family',
+  },
   impact: {
     label: 'SOCIALS REACH',
-    index: '02',
+    index: '03',
     empty: 'Belum tersedia',
     note: 'Angka belum terhubung. Views akan diisi otomatis dari API resmi; metrik lain diisi dari data terverifikasi.',
     metrics: [
@@ -163,9 +183,9 @@ const id: Dict = {
   },
   about: {
     label: 'Tentang',
-    index: '03',
+    index: '04',
     title: 'Studio kecil untuk cerita yang besar.',
-    lead: 'Series, music video, short film, dan tutorial — mengeksplorasi cara ide berkembang menjadi cerita dan visual melalui AI.',
+    lead: 'Series, film, music video, dan tutorial — mengeksplorasi cara ide berkembang menjadi cerita dan visual melalui AI.',
     body: 'Berondong Sebelah Rumah adalah AI micro-drama lima episode, dibuat dengan CapCut dan Seedance 2.5.',
     processLabel: 'Proses',
     process: ['Arah cerita', 'Visual & karakter', 'Editing & suara', 'Publikasi'],
@@ -173,7 +193,7 @@ const id: Dict = {
   },
   contact: {
     label: 'Kontak',
-    index: '04',
+    index: '05',
     title: 'Mari buat sesuatu.',
     email: 'ariesiky8@gmail.com',
     cta: 'Mulai kolaborasi',

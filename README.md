@@ -34,10 +34,16 @@ Seed idempoten:
 
 ```sh
 ADMIN_EMAIL=admin@ikymianstudios.si ADMIN_PASSWORD='...' node scripts/seed.mjs
+ADMIN_EMAIL=admin@ikymianstudios.si ADMIN_PASSWORD='...' node scripts/seed-editable.mjs
+ADMIN_EMAIL=admin@ikymianstudios.si ADMIN_PASSWORD='...' node scripts/update-portfolio-2026-12.mjs
 ```
 
+`update-portfolio-2026-12.mjs` mengunggah poster karya dan 10 visual character
+The Xilvans Family, mengisi Projects, About Me → Image, section Characters, dan
+menu Characters (EN/ID). Jalankan setelah dua seed dasar di atas.
+
 Jika database lokal perlu dibuat ulang: hentikan dev, hapus `data/ikymian.db`,
-jalankan `pnpm dev`, lalu seed lagi.
+jalankan `pnpm payload migrate`, lalu seed lagi.
 
 ## Produksi (VPS EZTOPUP)
 
@@ -81,13 +87,15 @@ berubah lewat migrasi.
 
 ```sh
 STAMP=$(date +%F-%H%M)
+mkdir -p /var/backups/ikymianstudios
 sqlite3 /var/lib/ikymianstudios/data/ikymian.db \
   ".backup '/var/backups/ikymianstudios/ikymian-$STAMP.db'"
 tar czf /var/backups/ikymianstudios/media-$STAMP.tar.gz \
   -C /var/lib/ikymianstudios media
 ```
 
-Backup pertama sudah ada di `/var/backups/ikymianstudios/`.
+Simpan backup database dan media di direktori tersebut. Database SQLite dan
+folder media berada di luar checkout Git dan tidak ikut ter-deploy dari repo.
 
 ### Rollback ke halaman statis
 
@@ -128,22 +136,25 @@ ditampilkan per platform. Penjadwalan otomatis belum dipasang.
 
 ## Catatan
 
-- Metadata memakai `noindex, nofollow` sampai konten final. Hapus di
-  `generateMetadata` (`src/app/(frontend)/page.tsx`) saat siap diindeks.
 - Upload REST Payload 3.91 mengirim field tambahan sebagai satu field `_payload`
   berisi JSON, bukan field terpisah.
+- Selected Works diambil dari collection Projects sesuai `order`. Carousel
+  memutar semua karya published secara seamless tanpa menduplikasi kartu.
 
 ## Mengedit konten di admin
 
 Masuk ke `/adminku` → **Globals → Home** untuk mengubah:
 
 - **Hero stage** — teks kecil, ghost word, label CTA
-- **Selected Works → Carousel** — kartu (judul, kicker, meta, gambar, link); urutan mengikuti daftar
-- **About Me** — judul, lead, 3 paragraf, closing
+- **About Me** — judul, lead, 3 paragraf, closing, dan **Image** (logo The Xilvans Family)
+- **Characters** — kicker, judul, intro, label/link CTA, serta item karakter (nama, gambar, tautan opsional)
 - **About → Process Words** — kata yang berputar
 - **About → Partners** — nama, logo (upload Media), invert, square
 - **Contact** — email tujuan dan label CTA
 - **Footer Marquee** — teks marquee besar
+
+Field **Works → Carousel** sudah deprecated dan disembunyikan dari admin. Kartu
+Selected Works diatur dari **Projects**, bukan dari Home.
 
 Header (nav), Footer (social & copyright), Stats, Projects, dan Media juga tetap bisa diedit dari admin.
 Setelah mengubah skema, buat migration (`pnpm payload migrate:create <nama>`) dan jalankan `pnpm payload migrate` di production.
@@ -153,9 +164,11 @@ Setelah mengubah skema, buat migration (`pnpm payload migrate:create <nama>`) da
 Kartu **Selected Works** diambil otomatis dari koleksi **Projects** (bukan field carousel Home).
 
 Di `/adminku` → **Projects → Create New**:
-- **Category**: Series / Tutorial / Short Film / Music Video
+- **Category**: Series / Film / Short Film / Music Video / Tutorial
 - **Title**, **Link** (URL tujuan saat kartu diklik), **Media** (thumbnail/poster, media pertama dipakai)
 - **Order** untuk urutan tampil
 - Khusus **Series**: isi **Episodes** (judul, durasi, link) di dalam series tersebut
 
-Publish item agar muncul di situs. Jika item < 8, kartu diulang otomatis agar carousel tetap penuh; begitu item ≥ 8 semua tampil unik.
+Publish item agar muncul di situs. Semua karya published tampil unik di carousel
+sesuai urutan `Order`; tambahkan foto karakter The Xilvans Family di
+**Home → Characters** untuk section Visual Character.
