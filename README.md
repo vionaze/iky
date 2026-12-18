@@ -124,16 +124,17 @@ nginx -t && systemctl reload nginx
 ## Statistik (Phase 4)
 
 Section **Socials Reach** menampilkan dua angka: **Total views** dan **Followers**.
-Keduanya dijumlahkan dari kolom per platform di **Globals → Stats → Platforms**:
 
-- **Followers** = jumlah `followers` semua platform yang ditautkan di footer
-  (YouTube, TikTok, Instagram, X, Threads).
-- **Total views** = jumlah `views` per platform. YouTube memakai agregat kanal publik
-  (socialcounts), bukan lagi menjumlahkan view tiap video. TikTok, Instagram, X,
-  dan Threads tidak mempublikasikan total views akun, jadi kolom **Views** mereka
-  dapat diisi manual dari dashboard analytics; total di situs otomatis ikut
-  bertambah. Selama masih ada platform tanpa Views, Impact menampilkan baris
-  **Views source** agar cakupannya jelas.
+- **Followers** = jumlah `followers` semua platform di **Globals → Stats →
+  Platforms** (YouTube, TikTok, Instagram, X, Threads).
+- **Total views** = field manual **Total views (gabungan)** di Stats, dengan label
+  **Views source** yang menjelaskan cakupannya. Saat ini angkanya **12.705.654**
+  dengan sumber **Instagram · TikTok**. YouTube tetap dihitung untuk Followers,
+  tetapi tidak dimasukkan ke Total views.
+- Jika **Total views (gabungan)** dikosongkan, situs menghitung otomatis dari
+  jumlah kolom **Views** tiap platform. Kolom per-platform hanya berfungsi sebagai
+  fallback. TikTok, Instagram, X, dan Threads tidak mempublikasikan total views
+  akun; angka gabungan IG/TikTok diisi manual dari dashboard Analytics pemilik.
 
 Sumber gratis **tidak resmi** (bisa berubah sewaktu-waktu):
 
@@ -149,10 +150,11 @@ sudo -u ikymian env HOME=/var/lib/ikymianstudios BASE_URL=http://127.0.0.1:3001 
   node /var/www/ikymianstudios.si/scripts/sync-stats.mjs
 ```
 
-Sync menggabungkan hasil baru dengan platform yang sudah ada, sehingga sumber yang
-gagal tidak menghapus angka terakhir. Tambahkan `DRY_RUN=1` untuk melihat hasil
-tanpa menulis ke CMS. Field `totalViews` lama disembunyikan dan hanya menjadi
-fallback. Penjadwalan otomatis belum dipasang.
+Sync memperbarui followers, metrik per platform, dan `metricsUpdatedAt`.
+Sync **tidak menimpa** `totalViews` (Total views gabungan) maupun `viewsSource`
+yang diisi manual. Hasil baru digabungkan dengan platform yang sudah ada, jadi
+sumber yang gagal tidak menghapus angka terakhir. Tambahkan `DRY_RUN=1` untuk
+melihat hasil tanpa menulis ke CMS. Penjadwalan otomatis belum dipasang.
 
 ## Catatan
 
@@ -180,9 +182,11 @@ Field **Works → Carousel** juga deprecated dan disembunyikan. Kartu Selected W
 diatur dari **Projects**, bukan dari Home.
 
 Header (nama studio & menu), Footer (social & copyright), Projects, dan Media juga tetap bisa diedit dari admin.
-**Globals → Stats → Platforms** mengatur followers dan views tiap platform; total
-di section Impact dihitung otomatis dari situ. Metrik lama (Videos created,
-Completed campaigns, Nominations) sudah dihapus dari admin dan situs.
+**Globals → Stats** mengatur angka section Impact: **Total views (gabungan)**,
+**Views source**, dan **Platforms** (followers serta views per platform).
+Followers dihitung otomatis dari semua platform; Total views memakai angka manual
+gabungan jika diisi. Metrik lama (Videos created, Completed campaigns,
+Nominations) sudah dihapus dari admin dan situs.
 Setelah mengubah skema, buat migration (`pnpm payload migrate:create <nama>`) dan jalankan `pnpm payload migrate` di production.
 
 ## Portfolio Selected Works

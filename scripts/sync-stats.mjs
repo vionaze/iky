@@ -12,8 +12,11 @@
  *
  * Followers are summed across every platform in the Stats global. Account-wide
  * view totals are only published publicly by YouTube; TikTok, Instagram, X and
- * Threads only expose per-post view counts. Their `views` cells can be filled
- * manually in the CMS and are included in the site total automatically.
+ * Threads only expose per-post view counts. The combined Total views and its
+ * Views source label are therefore managed manually in the CMS (e.g. an
+ * Instagram + TikTok total from the owner's analytics); this sync never
+ * overwrites `totalViews` or `viewsSource`. The per-platform `views` cells are
+ * only used as an automatic fallback when `totalViews` is empty.
  *
  * Usage:
  *   ADMIN_EMAIL=... ADMIN_PASSWORD=... node scripts/sync-stats.mjs
@@ -317,12 +320,11 @@ async function main() {
     return
   }
 
-  const hasViews = platforms.some((platform) => typeof platform.views === 'number')
-  const totalViews = platforms.reduce(
+  const autoViews = platforms.reduce(
     (sum, platform) => sum + (typeof platform.views === 'number' ? platform.views : 0),
     0,
   )
-  const totalFollowers = platforms.reduce(
+  const autoFollowers = platforms.reduce(
     (sum, platform) => sum + (typeof platform.followers === 'number' ? platform.followers : 0),
     0,
   )
@@ -330,10 +332,12 @@ async function main() {
     .filter((platform) => typeof platform.views !== 'number')
     .map((platform) => platform.name)
 
+  // Manual aggregate fields (totalViews + viewsSource) are owned by the CMS
+  // editor. Preserve them exactly as they are; only per-platform metrics and
+  // the update timestamp are refreshed here.
   const doc = {
     ...current,
     metricsUpdatedAt: now,
-    totalViews: hasViews ? totalViews : current.totalViews,
     platforms,
   }
   delete doc.id
@@ -342,8 +346,13 @@ async function main() {
   delete doc.globalType
 
   console.log('Sync result')
-  console.log('  totalViews:', hasViews ? totalViews : current.totalViews ?? 'n/a', '(sum of platform views)')
-  console.log('  followers:', totalFollowers)
+  console.log(
+    '  manual totalViews:',
+    typeof current.totalViews === 'number' ? current.totalViews : 'not set',
+    current.viewsSource ? `(source: ${current.viewsSource})` : '',
+  )
+  console.log('  auto platform views:', autoViews, '(fallback only)')
+  console.log('  followers:', autoFollowers)
   console.log(
     '  platforms:',
     platforms
@@ -355,7 +364,7 @@ async function main() {
   )
   if (missingViews.length) {
     console.log(
-      `  note: no public account-wide views for ${missingViews.join(', ')}; fill their Views in CMS if available.`,
+      `  note: no public account-wide views for ${missingViews.join(', ')}; fill their Views in CMS or use manual Total views.`,
     )
   }
 

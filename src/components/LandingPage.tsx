@@ -197,17 +197,25 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
       sum + (typeof platform.views === 'number' ? platform.views : 0),
     0,
   )
-  const viewsTotal = hasPlatformViews
-    ? platformViews
-    : typeof stats?.totalViews === 'number'
-      ? stats.totalViews
+  const manualViewSource =
+    typeof stats?.viewsSource === 'string' && stats.viewsSource.trim()
+      ? stats.viewsSource.trim()
       : null
+  const viewsTotal =
+    typeof stats?.totalViews === 'number'
+      ? stats.totalViews
+      : hasPlatformViews
+        ? platformViews
+        : null
   const statValues: Array<number | null> = [viewsTotal, followersTotal]
-  const viewCoverage = platformRows
+  const automaticViewCoverage = platformRows
     .filter((platform) => typeof platform.views === 'number')
     .map((platform) => platform.name)
+  const viewCoverage = manualViewSource || automaticViewCoverage.join(' · ')
   const hasMissingPlatformViews = platformRows.some((platform) => typeof platform.views !== 'number')
-  const showViewCoverage = hasMissingPlatformViews && viewCoverage.length > 0
+  const showViewCoverage =
+    Boolean(manualViewSource) ||
+    (hasMissingPlatformViews && automaticViewCoverage.length > 0)
 
   const email = cms.home?.contact?.email || cms.footer?.email || t.contact.email
   const footerCopyright = cms.footer?.copyright || t.footer
@@ -461,7 +469,7 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
               <div className="mt-10 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-line pt-5 text-[10px] uppercase tracking-[0.2em] text-muted/70">
                 {showViewCoverage ? (
                   <p>
-                    {t.impact.viewsCoverage}: {viewCoverage.join(' · ')}
+                    {t.impact.viewsCoverage}: {viewCoverage}
                   </p>
                 ) : (
                   <span aria-hidden="true" />

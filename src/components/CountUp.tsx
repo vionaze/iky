@@ -5,8 +5,11 @@ import { useEffect, useRef, useState } from 'react'
 function formatCompact(value: number, locale: string) {
   if (value >= 1_000_000) {
     const millions = value / 1_000_000
-    const rounded = millions >= 10 ? Math.round(millions) : Math.round(millions * 10) / 10
-    return `${rounded}M`
+    const digits = millions >= 100 ? 0 : 1
+    return `${new Intl.NumberFormat(locale, {
+      maximumFractionDigits: digits,
+      minimumFractionDigits: 0,
+    }).format(millions)}M`
   }
 
   if (value >= 100_000) {

@@ -12,11 +12,19 @@ export const Stats: GlobalConfig = {
     {
       name: 'totalViews',
       type: 'number',
-      label: 'Total views (legacy fallback)',
+      label: 'Total views (gabungan)',
       admin: {
-        hidden: true,
         description:
-          'Legacy — total views sekarang dihitung dari jumlah kolom Views tiap platform. Field ini hanya fallback bila platform belum punya angka views.',
+          'Angka Total views yang tampil di section Impact. Isi manual, mis. gabungan views Instagram + TikTok. Jika dikosongkan, situs menjumlahkan kolom Views tiap platform. Sync otomatis tidak menimpa field ini.',
+      },
+    },
+    {
+      name: 'viewsSource',
+      type: 'text',
+      label: 'Views source',
+      admin: {
+        description:
+          'Label sumber yang tampil di Impact, mis. "Instagram · TikTok". Kosongkan untuk otomatis dari platform yang punya Views.',
       },
     },
     {
@@ -24,7 +32,7 @@ export const Stats: GlobalConfig = {
       type: 'array',
       admin: {
         description:
-          'Followers dan Views tiap platform dijumlahkan untuk section Impact. Isi Views manual untuk platform yang tidak mempublikasikan total views.',
+          'Followers dijumlahkan dari semua platform. Kolom Views dipakai untuk hitungan otomatis jika Total views (gabungan) dikosongkan.',
       },
       fields: [
         { name: 'name', type: 'text', required: true },
