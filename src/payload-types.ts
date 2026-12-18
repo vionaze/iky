@@ -750,9 +750,12 @@ export interface Stat {
    */
   metricsUpdatedAt?: string | null;
   /**
-   * Bisa diisi manual (mis. total views TikTok + YouTube). Sync otomatis tidak menimpanya kecuali SYNC_TOTAL_VIEWS=1.
+   * Legacy — total views sekarang dihitung dari jumlah kolom Views tiap platform. Field ini hanya fallback bila platform belum punya angka views.
    */
   totalViews?: number | null;
+  /**
+   * Followers dan Views tiap platform dijumlahkan untuk section Impact. Isi Views manual untuk platform yang tidak mempublikasikan total views.
+   */
   platforms?:
     | {
         name: string;
@@ -761,23 +764,15 @@ export interface Stat {
          * Bisa diedit manual.
          */
         followers?: number | null;
+        /**
+         * Total views platform bila tersedia dari sumber publik; bisa diisi manual dari data analytics.
+         */
+        views?: number | null;
         metricsUpdatedAt?: string | null;
         source?: string | null;
         id?: string | null;
       }[]
     | null;
-  /**
-   * Bisa diedit manual.
-   */
-  videosCreated?: number | null;
-  /**
-   * Bisa diedit manual.
-   */
-  completedCampaigns?: number | null;
-  /**
-   * Satu nominasi per baris — berupa teks, bukan angka.
-   */
-  nominationsText?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -988,13 +983,11 @@ export interface StatsSelect<T extends boolean = true> {
         name?: T;
         url?: T;
         followers?: T;
+        views?: T;
         metricsUpdatedAt?: T;
         source?: T;
         id?: T;
       };
-  videosCreated?: T;
-  completedCampaigns?: T;
-  nominationsText?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

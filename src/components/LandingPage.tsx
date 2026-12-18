@@ -180,28 +180,34 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
           timeZone: 'Asia/Jakarta',
         }).format(updatedAt)
       : null
-  const followersTotal =
-    Array.isArray(stats?.platforms) && stats.platforms.length > 0
-      ? stats.platforms.reduce(
-          (sum: number, platform: AnyRecord) =>
-            sum + (typeof platform.followers === 'number' ? platform.followers : 0),
-          0,
-        )
+  const platformRows: AnyRecord[] = Array.isArray(stats?.platforms) ? stats.platforms : []
+  const hasPlatformFollowers = platformRows.some(
+    (platform) => typeof platform.followers === 'number',
+  )
+  const followersTotal = hasPlatformFollowers
+    ? platformRows.reduce(
+        (sum: number, platform: AnyRecord) =>
+          sum + (typeof platform.followers === 'number' ? platform.followers : 0),
+        0,
+      )
+    : null
+  const hasPlatformViews = platformRows.some((platform) => typeof platform.views === 'number')
+  const platformViews = platformRows.reduce(
+    (sum: number, platform: AnyRecord) =>
+      sum + (typeof platform.views === 'number' ? platform.views : 0),
+    0,
+  )
+  const viewsTotal = hasPlatformViews
+    ? platformViews
+    : typeof stats?.totalViews === 'number'
+      ? stats.totalViews
       : null
-  const statValues: Array<number | null> = [
-    typeof stats?.totalViews === 'number' ? stats.totalViews : null,
-    followersTotal,
-    typeof stats?.videosCreated === 'number' ? stats.videosCreated : null,
-    typeof stats?.completedCampaigns === 'number' ? stats.completedCampaigns : null,
-  ]
-
-  const nominationItems =
-    typeof stats?.nominationsText === 'string'
-      ? stats.nominationsText
-          .split('\n')
-          .map((item: string) => item.trim())
-          .filter(Boolean)
-      : []
+  const statValues: Array<number | null> = [viewsTotal, followersTotal]
+  const viewCoverage = platformRows
+    .filter((platform) => typeof platform.views === 'number')
+    .map((platform) => platform.name)
+  const hasMissingPlatformViews = platformRows.some((platform) => typeof platform.views !== 'number')
+  const showViewCoverage = hasMissingPlatformViews && viewCoverage.length > 0
 
   const email = cms.home?.contact?.email || cms.footer?.email || t.contact.email
   const footerCopyright = cms.footer?.copyright || t.footer
@@ -430,49 +436,42 @@ export default function LandingPage({ initialLocale, cmsEn, cmsId }: LandingProp
               </span>
             </div>
 
-            <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-x-10 lg:grid-cols-3">
+            <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-x-10 lg:grid-cols-2">
               {t.impact.metrics.map((metric, index) => {
-                const isNominations = index === t.impact.metrics.length - 1
                 const value = statValues[index]
 
                 return (
                   <div key={metric}>
                     <dt className="text-[10px] uppercase tracking-[0.2em] text-muted">{metric}</dt>
-                    {isNominations ? (
-                      nominationItems.length > 0 ? (
-                        <dd className="mt-3 space-y-1.5">
-                          {nominationItems.map((nomination: string) => (
-                            <span
-                              key={nomination}
-                              className="block font-display text-[clamp(0.95rem,1.3vw,1.15rem)] leading-snug"
-                            >
-                              {nomination}
-                            </span>
-                          ))}
-                        </dd>
+                    <dd className="mt-3 font-display text-[clamp(2rem,4.8vw,4.25rem)] font-medium leading-none tracking-[-0.04em]">
+                      {typeof value === 'number' ? (
+                        <CountUp value={value} locale={locale === 'id' ? 'id-ID' : 'en-US'} />
                       ) : (
-                        <dd className="mt-3 text-[clamp(1rem,1.4vw,1.15rem)] text-muted">{t.impact.empty}</dd>
-                      )
-                    ) : (
-                      <dd className="mt-3 font-display text-[clamp(2rem,4.8vw,4.25rem)] font-medium leading-none tracking-[-0.04em]">
-                        {typeof value === 'number' ? (
-                          <CountUp value={value} locale={locale === 'id' ? 'id-ID' : 'en-US'} />
-                        ) : (
-                          <span className="text-[clamp(1rem,1.4vw,1.15rem)] font-normal tracking-normal text-muted">
-                            {t.impact.empty}
-                          </span>
-                        )}
-                      </dd>
-                    )}
+                        <span className="text-[clamp(1rem,1.4vw,1.15rem)] font-normal tracking-normal text-muted">
+                          {t.impact.empty}
+                        </span>
+                      )}
+                    </dd>
                   </div>
                 )
               })}
             </dl>
 
-            {updatedLabel ? (
-              <p className="mt-10 border-t border-line pt-5 text-right text-[10px] uppercase tracking-[0.2em] text-muted/70">
-                {t.impact.updatedLabel} {updatedLabel}
-              </p>
+            {updatedLabel || showViewCoverage ? (
+              <div className="mt-10 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-line pt-5 text-[10px] uppercase tracking-[0.2em] text-muted/70">
+                {showViewCoverage ? (
+                  <p>
+                    {t.impact.viewsCoverage}: {viewCoverage.join(' · ')}
+                  </p>
+                ) : (
+                  <span aria-hidden="true" />
+                )}
+                {updatedLabel ? (
+                  <p className="ml-auto text-right">
+                    {t.impact.updatedLabel} {updatedLabel}
+                  </p>
+                ) : null}
+              </div>
             ) : null}
           </div>
         </section>

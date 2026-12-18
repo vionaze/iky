@@ -12,30 +12,35 @@ export const Stats: GlobalConfig = {
     {
       name: 'totalViews',
       type: 'number',
-      label: 'Total views',
+      label: 'Total views (legacy fallback)',
       admin: {
+        hidden: true,
         description:
-          'Bisa diisi manual (mis. total views TikTok + YouTube). Sync otomatis tidak menimpanya kecuali SYNC_TOTAL_VIEWS=1.',
+          'Legacy — total views sekarang dihitung dari jumlah kolom Views tiap platform. Field ini hanya fallback bila platform belum punya angka views.',
       },
     },
     {
       name: 'platforms',
       type: 'array',
+      admin: {
+        description:
+          'Followers dan Views tiap platform dijumlahkan untuk section Impact. Isi Views manual untuk platform yang tidak mempublikasikan total views.',
+      },
       fields: [
         { name: 'name', type: 'text', required: true },
         { name: 'url', type: 'text' },
         { name: 'followers', type: 'number', admin: { description: 'Bisa diedit manual.' } },
+        {
+          name: 'views',
+          type: 'number',
+          admin: {
+            description:
+              'Total views platform bila tersedia dari sumber publik; bisa diisi manual dari data analytics.',
+          },
+        },
         { name: 'metricsUpdatedAt', type: 'date' },
         { name: 'source', type: 'text' },
       ],
-    },
-    { name: 'videosCreated', type: 'number', admin: { description: 'Bisa diedit manual.' } },
-    { name: 'completedCampaigns', type: 'number', admin: { description: 'Bisa diedit manual.' } },
-    {
-      name: 'nominationsText',
-      type: 'textarea',
-      label: 'Nominations',
-      admin: { description: 'Satu nominasi per baris — berupa teks, bukan angka.' },
     },
   ],
 }

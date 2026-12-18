@@ -72,14 +72,8 @@ const en = {
     index: '03',
     updatedLabel: 'Updated',
     empty: 'Not available yet',
-    note: 'Numbers are not connected yet. Views will sync automatically from official APIs; other metrics come from verified records.',
-    metrics: [
-      'Total views',
-      'Followers',
-      'Videos created',
-      'Completed campaigns',
-      'Nominations',
-    ],
+    viewsCoverage: 'Views source',
+    metrics: ['Total views', 'Followers'],
   },
   aboutMe: {
     title: 'About Me',
@@ -188,14 +182,8 @@ const id: Dict = {
     index: '03',
     updatedLabel: 'Diperbarui',
     empty: 'Belum tersedia',
-    note: 'Angka belum terhubung. Views akan diisi otomatis dari API resmi; metrik lain diisi dari data terverifikasi.',
-    metrics: [
-      'Total tayangan',
-      'Pengikut',
-      'Video dibuat',
-      'Campaign selesai',
-      'Nominasi',
-    ],
+    viewsCoverage: 'Sumber tayangan',
+    metrics: ['Total tayangan', 'Pengikut'],
   },
   aboutMe: {
     title: 'Tentang Saya',
